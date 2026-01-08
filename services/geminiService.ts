@@ -1,7 +1,7 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
+const ai = new GoogleGenAI({ apiKey: (process.env as any).API_KEY || '' });
 
 export const generateMarketingStrategy = async (businessName: string, niche: string, goals: string) => {
   try {
@@ -32,7 +32,12 @@ export const generateMarketingStrategy = async (businessName: string, niche: str
       },
     });
 
-    const jsonStr = response.text.trim();
+    const text = response.text;
+    if (!text) {
+      throw new Error("No response text received from AI");
+    }
+
+    const jsonStr = text.trim();
     return JSON.parse(jsonStr);
   } catch (error) {
     console.error("Error generating strategy:", error);
